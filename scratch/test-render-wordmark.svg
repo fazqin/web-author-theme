@@ -1,0 +1,13 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="200" viewBox="0 0 1200 200" style="background:#F2EDE4;">
+  <style>
+    .wordmark {
+      font-family: 'Author', sans-serif;
+      font-weight: bold;
+      fill: #252525;
+      font-size: 110px;
+      letter-spacing: -0.02em;
+    }
+  </style>
+  <text x="50%" y="140" text-anchor="middle" class="wordmark">Faza Qinthoro</text>
+</svg>

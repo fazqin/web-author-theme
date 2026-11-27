@@ -1,12 +1,18 @@
+@import url("https://api.fontshare.com/v2/css?f[]=clash-grotesk@400,500,600,700&f[]=author@400,500,600,700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: var(--font-sans);
+    --font-heading: "Clash Grotesk", -apple-system, sans-serif;
+    --font-sans: "Author", -apple-system, sans-serif;
+    --font-display: "Clash Grotesk", -apple-system, sans-serif;
+    --font-author: "Author", -apple-system, sans-serif;
+    --font-jakarta: "Plus Jakarta Sans", "Jakarta Sans", sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,8 +54,22 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
+    --design-black: rgb(0, 0, 0);
+    --design-background: rgb(242, 237, 228);
+    --design-surface: rgb(233, 226, 213);
+    --design-foreground: rgb(37, 37, 37);
+    --design-black-35: rgba(0, 0, 0, 0.35);
+    --design-background-55: color(srgb 0.94902 0.929412 0.894118 / 0.55);
+    --design-gray: rgb(91, 91, 91);
+    --design-light-25: oklab(0.947513 0.00178179 0.0130511 / 0.25);
+    --design-border: color(srgb 0.145098 0.145098 0.145098 / 0.22);
+    --design-muted: oklch(0.556 0 none);
+    --design-dark-05: oklab(0.264478 0.0000120252 0.00000530481 / 0.05);
+    --design-light-75: oklab(0.947513 0.00178179 0.0130511 / 0.75);
+    --design-light-60: oklab(0.947513 0.00178179 0.0130511 / 0.6);
+    --background: var(--design-background);
+    --foreground: var(--design-foreground);
+    --portfolio-accent: #a8442d;
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.145 0 0);
     --popover: oklch(1 0 0);
@@ -63,7 +83,7 @@
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
+    --border: var(--design-border);
     --input: oklch(0.922 0 0);
     --ring: oklch(0.708 0 0);
     --chart-1: oklch(0.87 0 0);
@@ -119,11 +139,109 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  *::-webkit-scrollbar,
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  ::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  html,
+  body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
   body {
     @apply bg-background text-foreground;
-    }
+  }
   html {
     @apply font-sans;
-    }
+  }
+  h1 { font-size: 16px; font-weight: 400; line-height: 24px; }
+  h2 { font-size: 20.2505px; font-weight: 580; line-height: 23.2881px; }
+  h3 { font-size: 20.2505px; font-weight: 600; line-height: 23.2881px; }
+  p { font-size: 16.2228px; font-weight: 500; line-height: 21.9008px; }
+}
+
+/* Utilitas tambahan jika dibutuhkan secara spesifik */
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.no-scrollbar,
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+
+@keyframes noise-ants {
+  0% {
+    background-position: 0 0;
+  }
+  25% {
+    background-position: 32px -48px;
+  }
+  50% {
+    background-position: -64px 24px;
+  }
+  75% {
+    background-position: 48px 64px;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background-image: url("/noise.png");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.75;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: noise-ants 0.25s steps(2) infinite;
+}
+
+[class*="bg-[url('/noise.png')]"] {
+  animation: noise-ants 0.25s steps(2) infinite;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 18s linear infinite;
+}
+
+.group:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noise-overlay,
+  [class*="bg-[url('/noise.png')]"] {
+    animation: none;
+  }
+  .animate-marquee {
+    animation: none !important;
+  }
 }

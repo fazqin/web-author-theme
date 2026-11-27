@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="300" viewBox="0 0 800 300" style="background:#F2EDE4;">
+  <defs>
+    <filter id="text-grain-test" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1" stitchTiles="stitch" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2 0 0 0 -0.6" result="grainMask" />
+      <feComposite in="SourceGraphic" in2="grainMask" operator="in" result="stippled" />
+      <feDisplacementMap in="stippled" in2="noise" scale="2.5" />
+    </filter>
+  </defs>
+
+  <text x="50" y="80" font-family="sans-serif" font-size="42" font-weight="bold" fill="#252525">
+    The gap between how good
+  </text>
+
+  <text x="50" y="160" font-family="sans-serif" font-size="42" font-weight="bold" fill="#252525" opacity="0.6" filter="url(#text-grain-test)">
+    are and how good you
+  </text>
+
+  <text x="50" y="240" font-family="sans-serif" font-size="42" font-weight="bold" fill="#252525" opacity="0.35" filter="url(#text-grain-test)">
+    look is costing you clients.
+  </text>
+</svg>
