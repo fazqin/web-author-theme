@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import Script from "next/script"
 import { siteUrl } from "@/lib/site"
 import { getSiteSettings } from "@/lib/queries"
+import { FixedAsterisk } from "@/components/public/fixed-asterisk"
+import { PageTransitionProvider } from "@/components/public/page-transition"
 import "./globals.css"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,7 +30,17 @@ export default function RootLayout({
           src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"
           strategy="afterInteractive"
         />
-        {children}
+        <Script
+          id="sw-cache-cleaner"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(regs){for(var r of regs){r.unregister();}});if('caches' in window){caches.keys().then(function(keys){for(var k of keys){if(k.includes('precache')||k.includes('workbox')||k.includes('sw'))caches.delete(k);}});}}`,
+          }}
+        />
+        <FixedAsterisk />
+        <PageTransitionProvider>
+          {children}
+        </PageTransitionProvider>
       </body>
     </html>
   )

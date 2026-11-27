@@ -168,12 +168,16 @@ export function TechGecko3D({
           max-camera-orbit="auto 180deg auto"
           environment-image="neutral"
           exposure="1.55"
+          ar-status="not-presenting"
           style={{
             width: "100%",
             height: "100%",
             backgroundColor: "transparent",
           }}
-        />
+        >
+          <div slot="progress-bar" style={{ display: "none" }} />
+          <div slot="ar-button" style={{ display: "none" }} />
+        </model-viewer>
       </div>
     </div>
   )

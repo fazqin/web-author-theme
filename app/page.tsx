@@ -25,7 +25,7 @@ export default async function Home() {
   return (
     <Shell footer={false}>
       <div>
-        <HeroSection profile={profile} settings={settings} />
+        <HeroSection profile={profile} settings={settings} projects={projects} />
       </div>
       <div className="mx-auto max-w-7xl px-6 md:px-10">
         <Statement text={statementText} />

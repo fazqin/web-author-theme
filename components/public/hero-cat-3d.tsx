@@ -122,6 +122,7 @@ export function HeroCat3D({ className }: { className?: string }) {
         shadow-softness="1"
         exposure="1.15"
         loading="eager"
+        ar-status="not-presenting"
         style={{
           width: "100%",
           height: "100%",
@@ -129,7 +130,10 @@ export function HeroCat3D({ className }: { className?: string }) {
           outline: "none",
         }}
         className="h-full w-full bg-transparent hover:cursor-grab active:cursor-grabbing"
-      />
+      >
+        <div slot="progress-bar" style={{ display: "none" }} />
+        <div slot="ar-button" style={{ display: "none" }} />
+      </model-viewer>
     </div>
   )
 }

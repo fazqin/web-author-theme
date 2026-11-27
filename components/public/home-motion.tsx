@@ -15,38 +15,38 @@ function smoothstep(t: number) {
 
 export function HeroMedia({
   video,
-  avatar,
   name,
 }: {
-  video: string | null | undefined
-  avatar: string | null | undefined
-  name: string
+  video?: string | null | undefined
+  name?: string
   scrollYProgress?: MotionValue<number>
 }) {
+  const [videoError, setVideoError] = useState(false)
+  const mediaUrl = video?.trim() || "/FazaQin-Hero.png"
+  const isVideo = Boolean(
+    video?.trim() && !/\.(jpg|jpeg|png|webp|gif|avif|svg)(\?.*)?$/i.test(video.trim())
+  ) || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(mediaUrl)
+
   return (
-    <div className="relative aspect-[16/10] w-[230px] overflow-hidden rounded-md bg-[#252525] shadow-md sm:w-[270px] md:w-[310px]">
-      {video?.trim() ? (
+    <div className="relative aspect-[16/10] w-[220px] sm:w-[260px] md:w-[300px] overflow-hidden rounded-[8px] bg-[#252525] shadow-xl select-none">
+      {isVideo && !videoError ? (
         <video
-          src={video}
+          src={mediaUrl}
           autoPlay
-          muted
           loop
+          muted
           playsInline
-          poster={avatar || undefined}
-          aria-label={`Video ${name}`}
-          className="h-full w-full object-cover"
+          disablePictureInPicture
+          controls={false}
+          onError={() => setVideoError(true)}
+          className="w-full h-full object-cover pointer-events-none select-none"
         />
       ) : (
-        avatar && (
-          <Image
-            unoptimized
-            fill
-            sizes="310px"
-            src={avatar}
-            alt={`Foto ${name}`}
-            className="object-cover"
-          />
-        )
+        <img
+          src={mediaUrl}
+          alt={name || "Project Showcase"}
+          className="w-full h-full object-cover pointer-events-none select-none"
+        />
       )}
     </div>
   )
@@ -55,9 +55,11 @@ export function HeroMedia({
 export function HeroSection({
   profile,
   settings,
+  projects = [],
 }: {
   profile: Tables<"profile"> | null
   settings: Tables<"site_settings"> | null
+  projects?: Tables<"projects">[]
 }) {
   const runwayRef = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
@@ -77,70 +79,48 @@ export function HeroSection({
 
   const progress = reduced ? scrollYProgress : springProgress
 
-  const video = settings?.hero_video_url
-  const avatar = profile?.avatar_url
-  const name = profile?.full_name || settings?.site_name || "Portofolio"
+  const featuredProject = projects?.find((p) => p.is_featured) || projects?.[0]
+  const rawVideo =
+    settings?.hero_video_url?.trim() ||
+    (settings as any)?.hero_media_url?.trim()
 
+  // Sumber video utama dari settings, dengan fallback cover project unggulan / mockup showcase (tanpa avatar)
+  const mediaUrl = rawVideo || featuredProject?.cover_url || "/FazaQin-Hero.png"
+  const isVideo = Boolean(
+    rawVideo && !/\.(jpg|jpeg|png|webp|gif|avif|svg)(\?.*)?$/i.test(rawVideo)
+  ) || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(mediaUrl)
+
+  const name = profile?.full_name || settings?.site_name || "Portofolio"
   const headline = profile?.headline || "Data & ML Engineer"
 
   const rawBio = profile?.short_bio || settings?.tagline || ""
   const isIndustrialBio = rawBio.toLowerCase().includes("experienced in managing data")
   const bioSingkat = !isIndustrialBio && rawBio.trim() ? rawBio : "Build anything with data."
 
-  const [mediaAspect, setMediaAspect] = useState<number>(1.6)
-
-  useEffect(() => {
-    if (video) {
-      const v = document.createElement("video")
-      v.src = video
-      v.onloadedmetadata = () => {
-        if (v.videoWidth && v.videoHeight) {
-          setMediaAspect(v.videoWidth / v.videoHeight)
-        }
-      }
-    } else if (avatar) {
-      const img = new window.Image()
-      img.src = avatar
-      if (img.complete && img.naturalWidth && img.naturalHeight) {
-        setMediaAspect(img.naturalWidth / img.naturalHeight)
-      } else {
-        img.onload = () => {
-          if (img.naturalWidth && img.naturalHeight) {
-            setMediaAspect(img.naturalWidth / img.naturalHeight)
-          }
-        }
-      }
-    }
-  }, [avatar, video])
-
-  const [initW, setInitW] = useState(300)
-  const [initH, setInitH] = useState(188)
+  const [mediaAspect, setMediaAspect] = useState<number>(16 / 9)
+  const [videoError, setVideoError] = useState(false)
+  const [initW, setInitW] = useState(320)
+  const [initH, setInitH] = useState(180)
   const [padRight, setPadRight] = useState(40)
 
   useEffect(() => {
     const handleResize = () => {
       const w = window.innerWidth
-      const aspect = mediaAspect > 0 ? mediaAspect : 1.6
-      if (w < 768) {
-        if (aspect >= 1) {
-          setInitW(230)
-          setInitH(Math.round(230 / aspect))
-        } else {
-          setInitH(145)
-          setInitW(Math.round(145 * aspect))
-        }
+      const aspect = mediaAspect > 0 ? mediaAspect : 16 / 9
+      if (w < 640) {
+        setInitW(240)
+        setInitH(Math.round(240 / aspect))
+        setPadRight(24)
+      } else if (w < 768) {
+        setInitW(280)
+        setInitH(Math.round(280 / aspect))
         setPadRight(24)
       } else {
         const h = window.innerHeight
-        const maxH = h <= 768 ? 160 : 188
-        if (aspect >= 1) {
-          const targetW = Math.min(300, Math.round(maxH * aspect))
-          setInitW(targetW)
-          setInitH(Math.round(targetW / aspect))
-        } else {
-          setInitH(maxH)
-          setInitW(Math.round(maxH * aspect))
-        }
+        const maxH = h <= 768 ? 170 : 190
+        const targetW = Math.min(340, Math.round(maxH * aspect))
+        setInitW(targetW)
+        setInitH(Math.round(targetW / aspect))
         setPadRight(40)
       }
     }
@@ -200,11 +180,11 @@ export function HeroSection({
   })
 
   // Media Card Width:
-  // Melebar responsif dari initW (w-[230px] / md:w-[300px]) -> 76vw (dibatasi max-w-[940px]) dengan smooth easing
+  // Melebar responsif dari initW -> 90vw (dibatasi maxWStyle) dengan smooth easing
   const mediaWidth = useTransform(progress, (p: number) => {
     const rawC = Math.min(Math.max(p / 0.8, 0), 1)
     const c = smoothstep(rawC)
-    const vw = 76 * c
+    const vw = 90 * c
     const px = initW * (1 - c)
     return `calc(${vw.toFixed(2)}vw + ${px.toFixed(2)}px)`
   })
@@ -222,6 +202,9 @@ export function HeroSection({
     const pxStr = px >= 0 ? `+ ${px.toFixed(2)}px` : `- ${Math.abs(px).toFixed(2)}px`
     return `calc(${vh.toFixed(2)}vh ${vwStr} ${pxStr})`
   })
+
+  const targetAspect = mediaAspect > 0 ? mediaAspect : 16 / 9
+  const maxWStyle = `min(90vw, calc(62vh * ${targetAspect.toFixed(3)}), 1260px)`
 
   return (
     <div ref={runwayRef} className="relative h-[195vh]">
@@ -298,57 +281,53 @@ export function HeroSection({
               ? {
                   top: "calc(84px + 10.5vw + 24px)",
                   x: "-50%",
-                  width: `min(76vw, calc(56vh * ${mediaAspect.toFixed(3)}), 940px)`,
-                  maxWidth: `min(76vw, calc(56vh * ${mediaAspect.toFixed(3)}), 940px)`,
-                  maxHeight: "56vh",
-                  aspectRatio: `${mediaAspect}`,
+                  width: maxWStyle,
+                  maxWidth: maxWStyle,
+                  maxHeight: "62vh",
+                  aspectRatio: `${targetAspect}`,
                 }
               : {
                   top: mediaTop,
                   y: fase2Y,
                   x: mediaX,
                   width: mediaWidth,
-                  maxWidth: `min(76vw, calc(56vh * ${mediaAspect.toFixed(3)}), 940px)`,
-                  maxHeight: "56vh",
-                  aspectRatio: `${mediaAspect}`,
+                  maxWidth: maxWStyle,
+                  maxHeight: "62vh",
+                  aspectRatio: `${targetAspect}`,
                 }
           }
-          className="pointer-events-auto absolute left-1/2 z-20 overflow-hidden rounded-md bg-[#252525] shadow-md"
+          className="pointer-events-none absolute left-1/2 z-20 overflow-hidden rounded-[8px] bg-[#252525] shadow-xl select-none"
         >
-          {video?.trim() ? (
+          {isVideo && !videoError ? (
             <video
-              src={video}
+              src={mediaUrl}
               autoPlay
-              muted
               loop
+              muted
               playsInline
-              poster={avatar || undefined}
-              aria-label={`Video ${name}`}
-              className="h-full w-full object-contain"
+              disablePictureInPicture
+              controls={false}
+              onError={() => setVideoError(true)}
               onLoadedMetadata={(e) => {
                 const v = e.currentTarget
                 if (v.videoWidth && v.videoHeight) {
                   setMediaAspect(v.videoWidth / v.videoHeight)
                 }
               }}
+              className="w-full h-full object-cover pointer-events-none select-none"
             />
           ) : (
-            avatar && (
-              <Image
-                unoptimized
-                fill
-                sizes="(min-width: 940px) 940px, 76vw"
-                src={avatar}
-                alt={`Foto ${name}`}
-                className="h-full w-full object-contain"
-                onLoad={(e) => {
-                  const img = e.currentTarget
-                  if (img.naturalWidth && img.naturalHeight) {
-                    setMediaAspect(img.naturalWidth / img.naturalHeight)
-                  }
-                }}
-              />
-            )
+            <img
+              src={featuredProject?.cover_url || "/FazaQin-Hero.png"}
+              alt="Project Showcase"
+              onLoad={(e) => {
+                const img = e.currentTarget
+                if (img.naturalWidth && img.naturalHeight) {
+                  setMediaAspect(img.naturalWidth / img.naturalHeight)
+                }
+              }}
+              className="w-full h-full object-cover pointer-events-none select-none"
+            />
           )}
         </motion.div>
       </div>
