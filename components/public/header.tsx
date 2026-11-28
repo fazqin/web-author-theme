@@ -88,8 +88,12 @@ export function Header({ profile, contacts = [] }: HeaderProps) {
         <div className="flex items-center gap-2.5 sm:gap-3.5 pointer-events-auto">
           <Link
             href="/#contact"
-            onClick={() => {
+            onClick={(e) => {
               if (isOpen) setIsOpen(false)
+              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                e.preventDefault()
+                handleNavClick("/#contact")
+              }
             }}
             className={`group inline-flex items-center justify-center overflow-hidden rounded-[6px] bg-[#252525] px-4 py-2 text-xs md:text-sm font-semibold text-[#F2EDE4] shadow-xs transition-colors duration-500 ease-out hover:bg-[#4A4946] active:scale-[0.98] ${
               isOpen ? "border border-[#F2EDE4]/25" : ""

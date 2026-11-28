@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { usePageTransition } from "@/components/public/page-transition"
 
 function AsteriskShape({ className }: { className: string }) {
   return (
@@ -18,6 +19,7 @@ function AsteriskShape({ className }: { className: string }) {
 
 export function FixedAsterisk() {
   const pathname = usePathname()
+  const { navigateTo } = usePageTransition()
 
   // Do not render on admin pages
   if (pathname?.startsWith("/admin")) {
@@ -32,6 +34,12 @@ export function FixedAsterisk() {
       <Link
         href="/"
         aria-label="Beranda"
+        onClick={(e) => {
+          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && pathname !== "/") {
+            e.preventDefault()
+            navigateTo("/")
+          }
+        }}
         className="group inline-flex items-center justify-center active:scale-95 transition-transform duration-200"
       >
         <AsteriskShape className="h-9 w-9 sm:h-10 sm:w-10 md:h-11 md:w-11 transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:rotate-180" />

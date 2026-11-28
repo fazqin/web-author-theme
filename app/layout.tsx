@@ -4,6 +4,7 @@ import { siteUrl } from "@/lib/site"
 import { getSiteSettings } from "@/lib/queries"
 import { FixedAsterisk } from "@/components/public/fixed-asterisk"
 import { PageTransitionProvider } from "@/components/public/page-transition"
+import { AnimatedFavicon } from "@/components/public/animated-favicon"
 import "./globals.css"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -37,6 +38,7 @@ export default function RootLayout({
             __html: `if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(regs){for(var r of regs){r.unregister();}});if('caches' in window){caches.keys().then(function(keys){for(var k of keys){if(k.includes('precache')||k.includes('workbox')||k.includes('sw'))caches.delete(k);}});}}`,
           }}
         />
+        <AnimatedFavicon />
         <FixedAsterisk />
         <PageTransitionProvider>
           {children}

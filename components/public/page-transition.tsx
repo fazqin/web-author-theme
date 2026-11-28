@@ -18,37 +18,55 @@ export function usePageTransition() {
   return useContext(PageTransitionContext)
 }
 
-type TransitionStage = "idle" | "covering" | "holding" | "revealing"
+type TransitionStage = "idle" | "covering" | "revealing"
+
+function normalizePath(rawPath: string): string {
+  const clean = rawPath.split("?")[0].split("#")[0] || "/"
+  return clean.length > 1 && clean.endsWith("/") ? clean.slice(0, -1) : clean
+}
 
 export function PageTransitionProvider({ children }: { children: React.ReactNode }) {
   const [stage, setStage] = useState<TransitionStage>("idle")
   const stageRef = useRef<TransitionStage>("idle")
   stageRef.current = stage
 
-  const targetHrefRef = useRef<string | null>(null)
-  const isRouteChangedRef = useRef(false)
-  const prevPathnameRef = useRef<string>("")
+  const targetPathRef = useRef<string | null>(null)
+  const fullTargetHrefRef = useRef<string | null>(null)
+  const isCoveredRef = useRef(false)
   const fallbackTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const revealTimerRef = useRef<NodeJS.Timeout | null>(null)
 
   const pathname = usePathname()
   const router = useRouter()
 
-  // Track initial pathname on mount
-  useEffect(() => {
-    prevPathnameRef.current = pathname
-  }, [])
-
-  const clearFallback = useCallback(() => {
+  const clearTimers = useCallback(() => {
     if (fallbackTimerRef.current) {
       clearTimeout(fallbackTimerRef.current)
       fallbackTimerRef.current = null
     }
+    if (revealTimerRef.current) {
+      clearTimeout(revealTimerRef.current)
+      revealTimerRef.current = null
+    }
   }, [])
 
-  // Fase 1: Tutup Layar (Slide dari x: 100% ke 0%)
+  // Tahap 3: Reveal keluar ke kiri (x: "0%" -> "-100%") setelah halaman baru selesai di-paint
+  const triggerReveal = useCallback(() => {
+    clearTimers()
+    revealTimerRef.current = setTimeout(() => {
+      if (stageRef.current === "covering") {
+        setStage("revealing")
+      }
+    }, 80)
+  }, [clearTimers])
+
+  // Tahap 1: Covering - Mulai transisi saat link diklik
   const navigateTo = useCallback((href: string) => {
+    const cleanTarget = normalizePath(href)
+    const cleanCurrent = normalizePath(pathname)
+
     // Navigasi scroll ke anchor #contact jika sudah di halaman utama
-    if (href === "/#contact" && pathname === "/") {
+    if (href === "/#contact" && cleanCurrent === "/") {
       const el = document.getElementById("contact")
       if (el) {
         if (typeof window !== "undefined" && (window as any).__lenis) {
@@ -61,8 +79,6 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
     }
 
     // Jika target sama persis dengan halaman saat ini tanpa hash
-    const cleanTarget = href.split("?")[0].split("#")[0]
-    const cleanCurrent = pathname.split("?")[0].split("#")[0]
     if (cleanTarget === cleanCurrent && !href.includes("#")) {
       return
     }
@@ -72,10 +88,10 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
       return
     }
 
-    targetHrefRef.current = href
-    isRouteChangedRef.current = false
-    prevPathnameRef.current = pathname
-    clearFallback()
+    targetPathRef.current = cleanTarget
+    fullTargetHrefRef.current = href
+    isCoveredRef.current = false
+    clearTimers()
 
     // Prefetch halaman tujuan agar siap di memori Next.js
     try {
@@ -85,28 +101,21 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
     }
 
     setStage("covering")
-  }, [pathname, router, clearFallback])
+  }, [pathname, router, clearTimers])
 
-  // Tahan (Hold) di x: 0% saat tirai selesai menutup layar penuh
+  // Tahap 2: Hold - onAnimationComplete saat tirai selesai menutup di x: "0%"
   const handleCoverComplete = useCallback(() => {
     if (stageRef.current !== "covering") return
 
-    const target = targetHrefRef.current
+    const target = fullTargetHrefRef.current
     if (!target) {
       setStage("idle")
       return
     }
 
-    // Jika route sudah berubah sebelum animasi cover selesai
-    if (isRouteChangedRef.current) {
-      setStage("revealing")
-      return
-    }
+    isCoveredRef.current = true
 
-    // Masuk ke fase holding (menahan tirai di x: 0% sembari Next.js merender route baru)
-    setStage("holding")
-
-    // Panggil router.push sekarang saat layar tertutup sempurna oleh tirai hitam
+    // Panggil router.push saat layar tertutup sempurna oleh tirai hitam
     try {
       router.push(target)
     } catch (e) {
@@ -115,38 +124,44 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
       return
     }
 
-    // Fallback timer: jika pathname tidak berubah dalam 750ms, buka tirai agar tidak macet
-    clearFallback()
-    fallbackTimerRef.current = setTimeout(() => {
-      if (stageRef.current === "holding") {
-        setStage("revealing")
-      }
-    }, 750)
-  }, [router, clearFallback])
-
-  // Fase 2: Deteksi perubahan pathname dari Next.js App Router
-  useEffect(() => {
-    // HANYA bereaksi jika pathname BENAR-BENAR BERUBAH dari nilai sebelumnya
-    if (prevPathnameRef.current && pathname !== prevPathnameRef.current) {
-      prevPathnameRef.current = pathname
-      isRouteChangedRef.current = true
-
-      // Jika sedang holding (menunggu route baru siap), saatnya buka tirai
-      if (stageRef.current === "holding") {
-        clearFallback()
-        setStage("revealing")
-      }
+    // Jika pathname saat ini sudah sama persis dengan target
+    const cleanCurrent = normalizePath(pathname)
+    if (cleanCurrent === targetPathRef.current) {
+      triggerReveal()
+      return
     }
-  }, [pathname, clearFallback])
 
-  // Reset tirai ke idle setelah tirai selesai meluncur keluar (x: -100%)
+    // Fallback pengaman 1200ms jika pathname tidak berubah atau navigasi terhambat
+    clearTimers()
+    fallbackTimerRef.current = setTimeout(() => {
+      if (stageRef.current === "covering") {
+        triggerReveal()
+      }
+    }, 1200)
+  }, [router, pathname, clearTimers, triggerReveal])
+
+  // Deteksi perubahan pathname dari Next.js App Router (Hold until route ready)
+  useEffect(() => {
+    const cleanCurrent = normalizePath(pathname)
+    if (
+      stageRef.current === "covering" &&
+      isCoveredRef.current &&
+      targetPathRef.current &&
+      cleanCurrent === targetPathRef.current
+    ) {
+      triggerReveal()
+    }
+  }, [pathname, triggerReveal])
+
+  // Reset tirai ke idle setelah tirai selesai meluncur keluar di x: "-100%"
   const handleRevealComplete = useCallback(() => {
     if (stageRef.current === "revealing") {
-      const target = targetHrefRef.current
+      const target = fullTargetHrefRef.current
       setStage("idle")
-      targetHrefRef.current = null
-      isRouteChangedRef.current = false
-      clearFallback()
+      targetPathRef.current = null
+      fullTargetHrefRef.current = null
+      isCoveredRef.current = false
+      clearTimers()
 
       // Jika target memiliki anchor hash (misal /#contact), scroll ke elemen tersebut
       if (target && target.includes("#")) {
@@ -165,11 +180,11 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
         }
       }
     }
-  }, [clearFallback])
+  }, [clearTimers])
 
   useEffect(() => {
-    return () => clearFallback()
-  }, [clearFallback])
+    return () => clearTimers()
+  }, [clearTimers])
 
   return (
     <PageTransitionContext.Provider value={{ navigateTo, isTransitioning: stage !== "idle" }}>
@@ -184,15 +199,11 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
             animate={
               stage === "covering"
                 ? { x: "0%" }
-                : stage === "holding"
-                ? { x: "0%" }
                 : { x: "-100%" }
             }
             transition={
               stage === "covering"
-                ? { duration: 0.36, ease: [0.22, 1, 0.36, 1] }
-                : stage === "holding"
-                ? { duration: 0 }
+                ? { duration: 0.35, ease: [0.22, 1, 0.36, 1] }
                 : { duration: 0.40, ease: [0.22, 1, 0.36, 1] }
             }
             onAnimationComplete={() => {
