@@ -99,6 +99,7 @@ export function HeroSection({
 
   const [mediaAspect, setMediaAspect] = useState<number>(16 / 9)
   const [videoError, setVideoError] = useState(false)
+  const [hasMounted, setHasMounted] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
   const [mobileInitW, setMobileInitW] = useState(210)
   const [initW, setInitW] = useState(320)
@@ -109,6 +110,7 @@ export function HeroSection({
     const handleResize = () => {
       const w = window.innerWidth
       const aspect = mediaAspect > 0 ? mediaAspect : 16 / 9
+      setHasMounted(true)
       setIsMobile(w < 768)
       setMobileInitW(w < 360 ? 180 : 210)
       if (w < 640) {
@@ -146,8 +148,6 @@ export function HeroSection({
   // p = 0 -> 0.25: memudar halus (1 -> 0) dan turun sedikit (0 -> 40px) sebelum media card membesar
   const catOpacity = useTransform(progress, [0, 0.25], [1, 0], { clamp: true })
   const catY = useTransform(progress, [0, 0.25], [0, 40], { clamp: true })
-  const mobileCatOpacity = useTransform(progress, [0, 0.3], [1, 0], { clamp: true })
-  const mobileCatY = useTransform(progress, [0, 0.3], [0, 48], { clamp: true })
 
   // Fase 2: progress 0.8 -> 1.0
   // Pergeseran halus di akhir scroll runway agar menyambung presisi ke paragraf statement
@@ -158,6 +158,16 @@ export function HeroSection({
     const vh = -6 * c
     return `${vh.toFixed(2)}dvh`
   })
+
+  const mobileFase2Y = useTransform(progress, (p: number) => {
+    if (p <= 0.85) return "0dvh"
+    const rawC = Math.min(Math.max((p - 0.85) / 0.15, 0), 1)
+    const c = smoothstep(rawC)
+    const vh = -6 * c
+    return `${vh.toFixed(2)}dvh`
+  })
+
+  const mobileWordmarkOpacity = useTransform(progress, [0, 0.78, 0.98], [1, 1, 0], { clamp: true })
 
   const WORDMARK_VW = 10.5
 
@@ -173,6 +183,19 @@ export function HeroSection({
     const vwStr = vw >= 0 ? `+ ${vw.toFixed(2)}vw` : `- ${Math.abs(vw).toFixed(2)}vw`
     const pxStr = px >= 0 ? `+ ${px.toFixed(2)}px` : `- ${Math.abs(px).toFixed(2)}px`
     return `calc(${vh.toFixed(2)}dvh ${vwStr} ${pxStr})`
+  })
+
+  // Mobile Wordmark FAZA QINTHORO (0 -> 0.85):
+  // Bergerak naik dari bawah layar ke atas (top: 78px, di bawah header bar)
+  const mobileWordmarkTop = useTransform(progress, (p: number) => {
+    const rawC = Math.min(Math.max(p / 0.85, 0), 1)
+    const c = smoothstep(rawC)
+    const dvh = 100 * (1 - c)
+    const vw = -11.2 * (1 - c)
+    const px = -20 * (1 - c) + 78 * c
+    const vwStr = vw >= 0 ? `+ ${vw.toFixed(2)}vw` : `- ${Math.abs(vw).toFixed(2)}vw`
+    const pxStr = px >= 0 ? `+ ${px.toFixed(2)}px` : `- ${Math.abs(px).toFixed(2)}px`
+    return `calc(${dvh.toFixed(2)}dvh ${vwStr} ${pxStr})`
   })
 
   // Media Card X (left: 50%):
@@ -214,7 +237,7 @@ export function HeroSection({
   })
 
   // Koreografi Mobile (< 768px): progress 0 -> 0.85
-  // Hero Media Card meluncur dari kanan bawah tepat di atas wordmark ke tengah viewport (top: 50%, left: 50%, x: -50%, y: -50%)
+  // Hero Media Card bergerak dari kanan bawah di atas wordmark ke tengah horizontal tepat di bawah wordmark yang naik
   const mobileMediaX = useTransform(progress, (p: number) => {
     const rawC = Math.min(Math.max(p / 0.85, 0), 1)
     const c = smoothstep(rawC)
@@ -224,12 +247,6 @@ export function HeroSection({
     const pctStr = pct >= 0 ? `+ ${pct.toFixed(2)}%` : `- ${Math.abs(pct).toFixed(2)}%`
     const pxStr = px >= 0 ? `+ ${px.toFixed(2)}px` : `- ${Math.abs(px).toFixed(2)}px`
     return `calc(${vw.toFixed(2)}vw ${pctStr} ${pxStr})`
-  })
-
-  const mobileMediaY = useTransform(progress, (p: number) => {
-    const rawC = Math.min(Math.max(p / 0.85, 0), 1)
-    const c = smoothstep(rawC)
-    return `${(-50 * c).toFixed(2)}%`
   })
 
   const mobileMediaWidth = useTransform(progress, (p: number) => {
@@ -244,12 +261,11 @@ export function HeroSection({
     const rawC = Math.min(Math.max(p / 0.85, 0), 1)
     const c = smoothstep(rawC)
     const dvh = 100 * (1 - c)
-    const pct = 50 * c
-    const vw = -11.2 * (1 - c)
-    const px = -(mobileInitH + 34) * (1 - c)
+    const vw = 11.2 * (2 * c - 1)
+    const px = -(mobileInitH + 34) * (1 - c) + (78 + 18) * c
     const vwStr = vw >= 0 ? `+ ${vw.toFixed(2)}vw` : `- ${Math.abs(vw).toFixed(2)}vw`
     const pxStr = px >= 0 ? `+ ${px.toFixed(2)}px` : `- ${Math.abs(px).toFixed(2)}px`
-    return `calc(${dvh.toFixed(2)}dvh + ${pct.toFixed(2)}% ${vwStr} ${pxStr})`
+    return `calc(${dvh.toFixed(2)}dvh ${vwStr} ${pxStr})`
   })
 
   const targetAspect = mediaAspect > 0 ? mediaAspect : 16 / 9
@@ -279,29 +295,29 @@ export function HeroSection({
           </div>
         </motion.div>
 
-        {/* Kucing 3D Interaktif di Atas Wordmark (bertengger di atas huruf "z" pada mobile) */}
-        <motion.div
-          style={
-            reduced
-              ? { opacity: 1 }
-              : isMobile
-              ? { opacity: mobileCatOpacity, y: mobileCatY }
-              : { opacity: catOpacity, y: catY }
-          }
-          className="pointer-events-auto absolute bottom-[calc(11.2vw+10px)] left-[4vw] z-[5] h-[112px] w-[112px] sm:h-[140px] sm:w-[140px] md:bottom-[calc(10.5vw+16px)] md:left-20 md:z-20 md:h-[220px] md:w-[220px] lg:left-[13vw]"
-        >
-          <HeroCat3D className="h-full w-full" />
-        </motion.div>
+        {/* Kucing 3D Interaktif di Atas Wordmark (hanya di tablet & desktop >= 768px) */}
+        {hasMounted && !isMobile && (
+          <motion.div
+            style={
+              reduced
+                ? { opacity: 1 }
+                : { opacity: catOpacity, y: catY }
+            }
+            className="pointer-events-auto absolute bottom-[calc(10.5vw+16px)] left-20 z-20 hidden h-[220px] w-[220px] md:block lg:left-[13vw]"
+          >
+            <HeroCat3D className="h-full w-full" />
+          </motion.div>
+        )}
 
         {/* 2. Full-Width Giant Wordmark (Faza Qinthoro) - layer z-10 */}
         <motion.div
           style={
             reduced
               ? isMobile
-                ? { top: "calc(100dvh - 11.2vw - 20px)" }
+                ? { top: "78px" }
                 : { top: "84px" }
               : isMobile
-              ? { top: "calc(100dvh - 11.2vw - 20px)" }
+              ? { top: mobileWordmarkTop, y: mobileFase2Y, opacity: mobileWordmarkOpacity }
               : { top: wordmarkTop, y: fase2Y }
           }
           className="absolute inset-x-0 z-10 select-none pointer-events-none px-2 md:px-10"
@@ -341,9 +357,8 @@ export function HeroSection({
             reduced
               ? isMobile
                 ? {
-                    top: "50%",
+                    top: "calc(11.2vw + 96px)",
                     x: "-50%",
-                    y: "-50%",
                     width: "90vw",
                     maxWidth: "90vw",
                     maxHeight: "56dvh",
@@ -360,8 +375,8 @@ export function HeroSection({
               : isMobile
               ? {
                   top: mobileMediaTop,
+                  y: mobileFase2Y,
                   x: mobileMediaX,
-                  y: mobileMediaY,
                   width: mobileMediaWidth,
                   maxWidth: "90vw",
                   maxHeight: "56dvh",
