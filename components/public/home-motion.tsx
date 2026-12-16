@@ -99,6 +99,8 @@ export function HeroSection({
 
   const [mediaAspect, setMediaAspect] = useState<number>(16 / 9)
   const [videoError, setVideoError] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
+  const [mobileInitW, setMobileInitW] = useState(210)
   const [initW, setInitW] = useState(320)
   const [initH, setInitH] = useState(180)
   const [padRight, setPadRight] = useState(40)
@@ -107,6 +109,8 @@ export function HeroSection({
     const handleResize = () => {
       const w = window.innerWidth
       const aspect = mediaAspect > 0 ? mediaAspect : 16 / 9
+      setIsMobile(w < 768)
+      setMobileInitW(w < 360 ? 180 : 210)
       if (w < 640) {
         const targetW = w < 380 ? Math.min(200, Math.round(w * 0.56)) : 230
         setInitW(targetW)
@@ -130,15 +134,20 @@ export function HeroSection({
     return () => window.removeEventListener("resize", handleResize)
   }, [mediaAspect])
 
+  const mobileInitH = Math.round(mobileInitW / 1.6)
+
   // Fase 1: progress 0 -> 0.8 (lebih panjang dan tenang, ~76vh scroll travel)
   // Headline naik dan fade-out perlahan
   const headlineY = useTransform(progress, [0, 0.6], [0, -100], { clamp: true })
   const headlineOpacity = useTransform(progress, [0, 0.45], [1, 0], { clamp: true })
+  const mobileHeadlineY = useTransform(progress, [0, 0.55], [0, -80], { clamp: true })
 
   // Kucing 3D di atas wordmark Faza Qinthoro:
   // p = 0 -> 0.25: memudar halus (1 -> 0) dan turun sedikit (0 -> 40px) sebelum media card membesar
   const catOpacity = useTransform(progress, [0, 0.25], [1, 0], { clamp: true })
   const catY = useTransform(progress, [0, 0.25], [0, 40], { clamp: true })
+  const mobileCatOpacity = useTransform(progress, [0, 0.3], [1, 0], { clamp: true })
+  const mobileCatY = useTransform(progress, [0, 0.3], [0, 48], { clamp: true })
 
   // Fase 2: progress 0.8 -> 1.0
   // Pergeseran halus di akhir scroll runway agar menyambung presisi ke paragraf statement
@@ -204,35 +213,82 @@ export function HeroSection({
     return `calc(${vh.toFixed(2)}dvh ${vwStr} ${pxStr})`
   })
 
+  // Koreografi Mobile (< 768px): progress 0 -> 0.85
+  // Hero Media Card meluncur dari kanan bawah tepat di atas wordmark ke tengah viewport (top: 50%, left: 50%, x: -50%, y: -50%)
+  const mobileMediaX = useTransform(progress, (p: number) => {
+    const rawC = Math.min(Math.max(p / 0.85, 0), 1)
+    const c = smoothstep(rawC)
+    const vw = 50 * (1 - c)
+    const pct = -100 + 50 * c
+    const px = -20 * (1 - c)
+    const pctStr = pct >= 0 ? `+ ${pct.toFixed(2)}%` : `- ${Math.abs(pct).toFixed(2)}%`
+    const pxStr = px >= 0 ? `+ ${px.toFixed(2)}px` : `- ${Math.abs(px).toFixed(2)}px`
+    return `calc(${vw.toFixed(2)}vw ${pctStr} ${pxStr})`
+  })
+
+  const mobileMediaY = useTransform(progress, (p: number) => {
+    const rawC = Math.min(Math.max(p / 0.85, 0), 1)
+    const c = smoothstep(rawC)
+    return `${(-50 * c).toFixed(2)}%`
+  })
+
+  const mobileMediaWidth = useTransform(progress, (p: number) => {
+    const rawC = Math.min(Math.max(p / 0.85, 0), 1)
+    const c = smoothstep(rawC)
+    const vw = 90 * c
+    const px = mobileInitW * (1 - c)
+    return `calc(${vw.toFixed(2)}vw + ${px.toFixed(2)}px)`
+  })
+
+  const mobileMediaTop = useTransform(progress, (p: number) => {
+    const rawC = Math.min(Math.max(p / 0.85, 0), 1)
+    const c = smoothstep(rawC)
+    const dvh = 100 * (1 - c)
+    const pct = 50 * c
+    const vw = -11.2 * (1 - c)
+    const px = -(mobileInitH + 34) * (1 - c)
+    const vwStr = vw >= 0 ? `+ ${vw.toFixed(2)}vw` : `- ${Math.abs(vw).toFixed(2)}vw`
+    const pxStr = px >= 0 ? `+ ${px.toFixed(2)}px` : `- ${Math.abs(px).toFixed(2)}px`
+    return `calc(${dvh.toFixed(2)}dvh + ${pct.toFixed(2)}% ${vwStr} ${pxStr})`
+  })
+
   const targetAspect = mediaAspect > 0 ? mediaAspect : 16 / 9
   const maxWStyle = `min(90vw, calc(62dvh * ${targetAspect.toFixed(3)}), 1260px)`
 
   return (
-    <div ref={runwayRef} className="relative h-[195vh]">
+    <div ref={runwayRef} className="relative h-[160vh] md:h-[195vh]">
       <div className="sticky top-0 h-dvh w-full overflow-hidden bg-[#F2EDE4]">
         {/* 1. Headline & Bio Singkat di Kiri Atas */}
         <motion.div
-          style={reduced ? undefined : { y: headlineY, opacity: headlineOpacity }}
-          className="absolute left-5 right-5 top-[88px] z-20 max-w-2xl sm:left-6 sm:right-auto sm:top-[116px] md:left-10 md:top-[132px] lg:top-[138px] lg:max-w-3xl"
+          style={
+            reduced
+              ? undefined
+              : isMobile
+              ? { y: mobileHeadlineY, opacity: headlineOpacity }
+              : { y: headlineY, opacity: headlineOpacity }
+          }
+          className="absolute inset-x-0 top-0 z-20 px-5 pt-24 md:inset-x-auto md:left-10 md:top-[132px] md:max-w-2xl md:px-0 md:pt-0 lg:top-[138px] lg:max-w-3xl"
         >
           <div className="font-display tracking-tight">
-            <h1 className="text-3xl font-semibold leading-[1.08] text-[#252525] sm:text-5xl md:text-[52px] lg:text-[58px]">
+            <h1 className="text-3xl font-semibold leading-[1.08] text-[#252525] sm:text-4xl md:text-[52px] lg:text-[58px]">
               {headline}
             </h1>
-            <p className="mt-2 text-lg font-normal leading-snug text-[#252525]/80 sm:mt-2.5 sm:text-[26px] md:text-[30px] lg:mt-3 lg:text-[34px]">
+            <p className="mt-2 text-lg font-normal leading-snug text-[#252525]/80 sm:text-2xl md:mt-2.5 md:text-[30px] lg:mt-3 lg:text-[34px]">
               {bioSingkat}
             </p>
           </div>
         </motion.div>
 
-        {/* Kucing 3D Interaktif di Atas Wordmark (z-20) */}
+        {/* Kucing 3D Interaktif di Atas Wordmark (bertengger di atas huruf "z" pada mobile) */}
         <motion.div
           style={
             reduced
               ? { opacity: 1 }
+              : isMobile
+              ? { opacity: mobileCatOpacity, y: mobileCatY }
               : { opacity: catOpacity, y: catY }
           }
-          className="pointer-events-auto absolute bottom-[calc(10.5vw+16px)] left-8 z-20 hidden h-[170px] w-[170px] sm:left-12 sm:block md:left-20 md:h-[220px] md:w-[220px] lg:left-[13vw]"
+          className="pointer-events-auto absolute bottom-[calc(11.2vw+10px)] left-[4vw] z-[5] h-[112px] w-[112px] sm:h-[140px] sm:w-[140px] md:bottom-[calc(10.5vw+16px)] md:left-20 md:z-20 md:h-[220px] md:w-[220px] lg:left-[13vw]"
         >
           <HeroCat3D className="h-full w-full" />
         </motion.div>
@@ -241,12 +297,16 @@ export function HeroSection({
         <motion.div
           style={
             reduced
-              ? { top: "84px" }
+              ? isMobile
+                ? { top: "calc(100dvh - 11.2vw - 20px)" }
+                : { top: "84px" }
+              : isMobile
+              ? { top: "calc(100dvh - 11.2vw - 20px)" }
               : { top: wordmarkTop, y: fase2Y }
           }
-          className="absolute inset-x-0 z-10 select-none pointer-events-none px-4 sm:px-6 md:px-10"
+          className="absolute inset-x-0 z-10 select-none pointer-events-none px-2 md:px-10"
         >
-          <div className="w-full text-center font-['Author',sans-serif] font-bold tracking-tight text-[#252525] text-[9.8vw] sm:text-[10.5vw] leading-none whitespace-nowrap">
+          <div className="w-full text-center font-['Author',sans-serif] font-bold tracking-tight text-[#252525] text-[11.2vw] md:text-[10.5vw] leading-none whitespace-nowrap">
             <span>Faza </span>
             <span>Qinth</span>
             <span className="relative inline-flex items-center justify-center">
@@ -279,13 +339,33 @@ export function HeroSection({
         <motion.div
           style={
             reduced
+              ? isMobile
+                ? {
+                    top: "50%",
+                    x: "-50%",
+                    y: "-50%",
+                    width: "90vw",
+                    maxWidth: "90vw",
+                    maxHeight: "56dvh",
+                    aspectRatio: "16 / 10",
+                  }
+                : {
+                    top: "calc(84px + 10.5vw + 24px)",
+                    x: "-50%",
+                    width: maxWStyle,
+                    maxWidth: maxWStyle,
+                    maxHeight: "62dvh",
+                    aspectRatio: `${targetAspect}`,
+                  }
+              : isMobile
               ? {
-                  top: "calc(84px + 10.5vw + 24px)",
-                  x: "-50%",
-                  width: maxWStyle,
-                  maxWidth: maxWStyle,
-                  maxHeight: "62dvh",
-                  aspectRatio: `${targetAspect}`,
+                  top: mobileMediaTop,
+                  x: mobileMediaX,
+                  y: mobileMediaY,
+                  width: mobileMediaWidth,
+                  maxWidth: "90vw",
+                  maxHeight: "56dvh",
+                  aspectRatio: "16 / 10",
                 }
               : {
                   top: mediaTop,
@@ -398,7 +478,7 @@ export function Statement({ text }: { text: string }) {
   const total = words.length
 
   return (
-    <section className="pt-4 pb-14 md:pb-20" aria-label="Pernyataan">
+    <section className="py-16 md:py-24" aria-label="Pernyataan">
       <svg
         className="pointer-events-none absolute h-0 w-0 overflow-hidden"
         aria-hidden="true"
@@ -512,21 +592,21 @@ function TechCategoryCard3D({ group, reduced, isMobile }: TechCategoryCard3DProp
                 transition: { duration: 0.25, ease: "easeOut" },
               }
         }
-        className="flex flex-col justify-between gap-4 rounded-xl bg-[rgb(242,237,228)] p-4 sm:p-5 md:gap-6 md:p-7 shadow-[0_14px_34px_rgba(0,0,0,0.42)] transition-shadow duration-300 hover:shadow-[0_24px_48px_rgba(0,0,0,0.58)] will-change-transform"
+        className="flex flex-col justify-between gap-2 rounded-xl bg-[rgb(242,237,228)] p-3 md:gap-6 md:p-7 shadow-[0_14px_34px_rgba(0,0,0,0.42)] transition-shadow duration-300 hover:shadow-[0_24px_48px_rgba(0,0,0,0.58)] will-change-transform"
       >
         {/* Bagian Atas: Nama Kategori */}
-        <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#252525]/65">
+        <span className="text-[10px] md:text-xs font-semibold uppercase tracking-[0.14em] text-[#252525]/65">
           {group.label}
         </span>
 
         {/* Bagian Bawah: Deretan Tech Horizontal */}
-        <div className="flex flex-wrap items-end gap-4 sm:gap-5 md:gap-6">
+        <div className="flex flex-wrap items-end gap-2.5 sm:gap-3 md:gap-6">
           {group.items.map((item) => (
             <div
               key={item.id}
-              className="flex min-w-[52px] sm:min-w-[56px] flex-col items-center gap-1.5 sm:gap-2"
+              className="flex min-w-[44px] md:min-w-[56px] flex-col items-center gap-1 md:gap-2"
             >
-              <span className="text-center text-xs font-semibold leading-tight text-[#252525]">
+              <span className="text-center text-[10px] md:text-xs font-semibold leading-tight text-[#252525]">
                 {item.name}
               </span>
               <TechIconBadge
@@ -534,6 +614,7 @@ function TechCategoryCard3D({ group, reduced, isMobile }: TechCategoryCard3DProp
                 savedSlug={item.icon_slug}
                 customUrl={item.icon_url}
                 color="252525"
+                className="w-6! h-6! md:w-9! md:h-9! p-1 md:p-0 [&_img]:h-4! [&_img]:w-4! md:[&_img]:h-6! md:[&_img]:w-6!"
               />
             </div>
           ))}
@@ -602,26 +683,26 @@ export function TechStackSection({ stack }: { stack: Tables<"tech_stack">[] }) {
   )
 
   return (
-    <section ref={techRef} className="relative w-full md:h-[175vh]" aria-label="Tech Stack">
-      <div className="w-full md:sticky md:top-0 md:h-dvh md:overflow-hidden">
+    <section ref={techRef} className="relative h-[160vh] md:h-[175vh] w-full" aria-label="Tech Stack">
+      <div className="sticky top-0 h-dvh w-full overflow-hidden">
         {/* Kontainer Gelap Tunggal (Garis + Tirai Gelap Full-Bleed 100dvh) */}
         <motion.div
           style={
-            reduced || isMobile
-              ? undefined
+            reduced
+              ? { clipPath: "inset(0% 0% 0% 0%)" }
               : { clipPath: curtainClip }
           }
-          className="flex w-full flex-col justify-center bg-[#252525] text-[#F2EDE4] md:absolute md:inset-0 md:h-dvh md:overflow-hidden md:will-change-[clip-path]"
+          className="absolute inset-0 flex h-dvh w-full flex-col justify-center overflow-hidden bg-[#252525] text-[#F2EDE4] will-change-[clip-path]"
         >
-          <div className="mx-auto my-auto w-full max-w-7xl px-5 pt-20 pb-14 font-display font-[429] sm:px-6 md:px-10 md:py-16">
-            <div className="mb-6 border-b border-[#F2EDE4]/15 pb-4 md:mb-10 md:pb-6">
-              <h2 className="font-display font-[429] text-3xl tracking-tight text-[#F2EDE4] sm:text-4xl md:text-5xl lg:text-6xl">
+          <div className="mx-auto my-auto w-full max-w-7xl px-5 pt-16 pb-6 max-h-[96dvh] overflow-y-auto md:max-h-none md:overflow-visible font-display font-[429] sm:px-6 md:px-10 md:py-16">
+            <div className="mb-3 border-b border-[#F2EDE4]/15 pb-2.5 md:mb-10 md:pb-6">
+              <h2 className="font-display font-[429] text-2xl tracking-tight text-[#F2EDE4] sm:text-3xl md:text-5xl lg:text-6xl">
                 Tech Stack
               </h2>
             </div>
 
             {stack.length ? (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
+              <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-5">
                 {groupedCategories.map((group) => (
                   <TechCategoryCard3D
                     key={group.key}
