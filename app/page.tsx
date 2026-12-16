@@ -27,13 +27,13 @@ export default async function Home() {
       <div>
         <HeroSection profile={profile} settings={settings} projects={projects} />
       </div>
-      <div className="mx-auto max-w-7xl px-6 md:px-10">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 md:px-10">
         <Statement text={statementText} />
       </div>
 
       <TechStackSection stack={stack} />
 
-      <div className="mx-auto max-w-7xl px-6 md:px-10">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 md:px-10">
         <div>
           <FeaturedProjects
             projects={
@@ -47,14 +47,14 @@ export default async function Home() {
 
       <BiodataAsteriskSection profile={profile} />
 
-      <div className="mx-auto max-w-7xl px-6 md:px-10">
-        <section className="border-b border-black/20 py-20">
-          <div className="mb-8 flex justify-between">
-            <h2 className="font-display text-5xl">Tulisan terbaru</h2>
-            <Link href="/articles">Semua artikel ↗</Link>
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 md:px-10">
+        <section className="border-b border-black/20 py-14 md:py-20">
+          <div className="mb-6 md:mb-8 flex flex-wrap items-baseline justify-between gap-3">
+            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl">Tulisan terbaru</h2>
+            <Link href="/articles" className="text-sm font-medium shrink-0 hover:underline">Semua artikel ↗</Link>
           </div>
           {articles.slice(0, 3).map((article) => (
-            <Link key={article.id} href={`/articles/${article.slug}`} className="block border-t border-black/20 py-5 text-2xl">
+            <Link key={article.id} href={`/articles/${article.slug}`} className="block border-t border-black/20 py-4 md:py-5 text-lg sm:text-xl md:text-2xl break-words">
               {article.title} ↗
             </Link>
           ))}

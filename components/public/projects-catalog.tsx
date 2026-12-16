@@ -62,14 +62,14 @@ export function ProjectsCatalog({ initialProjects, initialTag }: ProjectsCatalog
   }, [initialProjects, activeCategory])
 
   return (
-    <div className="mx-auto max-w-7xl px-6 md:px-10 pt-28 md:pt-36 pb-24 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+    <div className="mx-auto max-w-7xl px-5 sm:px-6 md:px-10 pt-24 sm:pt-28 md:pt-36 pb-16 md:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
       {/* Kolom Kiri (lg:col-span-4 lg:sticky lg:top-28) */}
-      <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-8">
+      <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-6 md:space-y-8">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-[#a8442d] mb-3">
             Portfolio / 01
           </p>
-          <h1 className="font-display text-5xl md:text-6xl font-bold tracking-tight text-[#252525]">
+          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#252525]">
             Projects<span className="text-[#a8442d]">.</span>
           </h1>
           <p className="mt-3 text-sm text-[#252525]/70 max-w-sm leading-relaxed">
@@ -147,8 +147,8 @@ export function ProjectsCatalog({ initialProjects, initialTag }: ProjectsCatalog
                     )}
 
                     {/* Floating Badge Kiri Atas: Primary Tag */}
-                    <div className="absolute top-3 left-3 z-10 pointer-events-none">
-                      <span className="inline-block rounded-[4px] bg-[#252525]/85 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#F2EDE4] backdrop-blur-md shadow-xs">
+                    <div className="absolute top-3 left-3 z-10 max-w-[calc(100%-5.5rem)] pointer-events-none">
+                      <span className="inline-block max-w-full truncate rounded-[4px] bg-[#252525]/85 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#F2EDE4] backdrop-blur-md shadow-xs">
                         {primaryTag}
                       </span>
                     </div>
@@ -189,7 +189,7 @@ export function ProjectsCatalog({ initialProjects, initialTag }: ProjectsCatalog
                   </div>
 
                   {/* Judul Proyek di Bawah Gambar */}
-                  <div className="mt-3">
+                  <div className="mt-3 min-w-0 break-words">
                     {projectHref ? (
                       <a
                         href={projectHref}

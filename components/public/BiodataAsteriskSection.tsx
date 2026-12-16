@@ -178,14 +178,14 @@ export function BiodataAsteriskSection({ profile }: { profile: Tables<"profile">
       aria-label="Biodata"
       className="relative w-full snap-start md:h-[220vh]"
     >
-      <div className="flex items-center py-12 md:sticky md:top-0 md:h-dvh md:overflow-hidden md:py-0">
-        <div className="mx-auto w-full max-w-7xl px-6 md:px-10">
+      <div className="flex items-center py-10 md:sticky md:top-0 md:h-dvh md:overflow-hidden md:py-0">
+        <div className="mx-auto w-full max-w-7xl px-5 sm:px-6 md:px-10">
           <div
             ref={gridRef}
-            className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3 lg:gap-8"
+            className="grid grid-cols-1 items-stretch gap-5 sm:gap-6 md:grid-cols-3 lg:gap-8"
           >
             {/* 1. Kolom Kiri: Asterisk Emblem */}
-            <div className="flex items-center justify-center p-4 lg:p-6">
+            <div className="flex items-center justify-center p-2 sm:p-4 lg:p-6">
               <div style={{ perspective: 1000 }} className="flex items-center justify-center">
                 <motion.div
                   style={{
@@ -199,7 +199,7 @@ export function BiodataAsteriskSection({ profile }: { profile: Tables<"profile">
                   <svg
                     viewBox="0 0 200 200"
                     aria-hidden="true"
-                    className="aspect-square w-[220px] overflow-visible sm:w-[250px] lg:w-[290px]"
+                    className="aspect-square w-[180px] overflow-visible sm:w-[230px] md:w-[250px] lg:w-[290px]"
                   >
                     <defs>
                       <filter id={filterId} x="-40%" y="-40%" width="180%" height="180%">
@@ -306,30 +306,30 @@ export function BiodataAsteriskSection({ profile }: { profile: Tables<"profile">
               style={isStaticMode ? undefined : { opacity: colsOpacity, y: colsY }}
               className="flex flex-col justify-center"
             >
-              <div className="flex h-full flex-col justify-between rounded-[6px] bg-[#E9E2D5] p-7 text-left shadow-xs lg:p-9">
+              <div className="flex h-full flex-col justify-between rounded-[6px] bg-[#E9E2D5] p-5 sm:p-7 text-left shadow-xs lg:p-9">
                 {/* Bagian Atas: Nama lengkap uppercase tebal + headline */}
                 <div>
-                  <h3 className="font-display text-2xl font-semibold uppercase tracking-tight text-[#252525] lg:text-[30px]">
+                  <h3 className="font-display text-xl sm:text-2xl font-semibold uppercase tracking-tight text-[#252525] lg:text-[30px] break-words">
                     {profile?.full_name || "Biodata"}
                   </h3>
                   {profile?.headline && (
-                    <p className="mt-2 text-base font-medium text-[#5B5B5B] md:text-lg">
+                    <p className="mt-1.5 sm:mt-2 text-sm sm:text-base font-medium text-[#5B5B5B] md:text-lg">
                       {profile.headline}
                     </p>
                   )}
                 </div>
 
                 {/* Bagian Bawah: Paragraf bio + metadata 2 kolom */}
-                <div className="mt-6">
+                <div className="mt-5 sm:mt-6">
                   {bioText && (
-                    <p className="mb-6 text-base leading-relaxed text-[#252525]/90 md:text-[18px]">
+                    <p className="mb-5 sm:mb-6 text-sm sm:text-base leading-relaxed text-[#252525]/90 md:text-[18px]">
                       {bioText}
                     </p>
                   )}
 
-                  <div className="grid grid-cols-2 gap-4 border-t border-[#252525]/10 pt-4 text-xs">
+                  <div className="grid grid-cols-2 gap-3 sm:gap-4 border-t border-[#252525]/10 pt-4 text-xs">
                     {profile?.location && (
-                      <div>
+                      <div className="min-w-0 break-words">
                         <span className="block font-medium text-[#5B5B5B]">Lokasi</span>
                         <span className="mt-0.5 block font-semibold text-[#252525]">
                           {profile.location}
@@ -337,12 +337,12 @@ export function BiodataAsteriskSection({ profile }: { profile: Tables<"profile">
                       </div>
                     )}
 
-                    <div>
+                    <div className="min-w-0 break-words">
                       <span className="block font-medium text-[#5B5B5B]">Status</span>
                       <span className="mt-0.5 inline-flex items-center gap-1.5 font-semibold text-[#252525]">
                         {profile?.available_for_work ? (
                           <>
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600 animate-pulse" />
                             Available for work
                           </>
                         ) : (
@@ -352,7 +352,7 @@ export function BiodataAsteriskSection({ profile }: { profile: Tables<"profile">
                     </div>
 
                     {facts.map((fact, index) => (
-                      <div key={`${fact.label}-${index}`}>
+                      <div key={`${fact.label}-${index}`} className="min-w-0 break-words">
                         <span className="block font-medium text-[#5B5B5B]">{fact.label}</span>
                         <span className="mt-0.5 block font-semibold text-[#252525]">
                           {fact.value}

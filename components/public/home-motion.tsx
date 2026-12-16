@@ -108,9 +108,10 @@ export function HeroSection({
       const w = window.innerWidth
       const aspect = mediaAspect > 0 ? mediaAspect : 16 / 9
       if (w < 640) {
-        setInitW(240)
-        setInitH(Math.round(240 / aspect))
-        setPadRight(24)
+        const targetW = w < 380 ? Math.min(200, Math.round(w * 0.56)) : 230
+        setInitW(targetW)
+        setInitH(Math.round(targetW / aspect))
+        setPadRight(20)
       } else if (w < 768) {
         setInitW(280)
         setInitH(Math.round(280 / aspect))
@@ -142,17 +143,17 @@ export function HeroSection({
   // Fase 2: progress 0.8 -> 1.0
   // Pergeseran halus di akhir scroll runway agar menyambung presisi ke paragraf statement
   const fase2Y = useTransform(progress, (p: number) => {
-    if (p <= 0.8) return "0vh"
+    if (p <= 0.8) return "0dvh"
     const rawC = Math.min(Math.max((p - 0.8) / 0.2, 0), 1)
     const c = smoothstep(rawC)
     const vh = -6 * c
-    return `${vh.toFixed(2)}vh`
+    return `${vh.toFixed(2)}dvh`
   })
 
   const WORDMARK_VW = 10.5
 
   // Wordmark FAZA QINTHORO (z-10):
-  // Posisi awal (p = 0): calc(100vh - 10.5vw - 24px)
+  // Posisi awal (p = 0): calc(100dvh - 10.5vw - 24px)
   // Fase 1 (0 -> 0.8): bergerak naik dengan smoothstep easing ke top: 84px
   const wordmarkTop = useTransform(progress, (p: number) => {
     const rawC = Math.min(Math.max(p / 0.8, 0), 1)
@@ -162,7 +163,7 @@ export function HeroSection({
     const px = -24 * (1 - c) + 84 * c
     const vwStr = vw >= 0 ? `+ ${vw.toFixed(2)}vw` : `- ${Math.abs(vw).toFixed(2)}vw`
     const pxStr = px >= 0 ? `+ ${px.toFixed(2)}px` : `- ${Math.abs(px).toFixed(2)}px`
-    return `calc(${vh.toFixed(2)}vh ${vwStr} ${pxStr})`
+    return `calc(${vh.toFixed(2)}dvh ${vwStr} ${pxStr})`
   })
 
   // Media Card X (left: 50%):
@@ -200,25 +201,25 @@ export function HeroSection({
     const px = -(initH + 40) * (1 - c) + (84 + 24) * c
     const vwStr = vw >= 0 ? `+ ${vw.toFixed(2)}vw` : `- ${Math.abs(vw).toFixed(2)}vw`
     const pxStr = px >= 0 ? `+ ${px.toFixed(2)}px` : `- ${Math.abs(px).toFixed(2)}px`
-    return `calc(${vh.toFixed(2)}vh ${vwStr} ${pxStr})`
+    return `calc(${vh.toFixed(2)}dvh ${vwStr} ${pxStr})`
   })
 
   const targetAspect = mediaAspect > 0 ? mediaAspect : 16 / 9
-  const maxWStyle = `min(90vw, calc(62vh * ${targetAspect.toFixed(3)}), 1260px)`
+  const maxWStyle = `min(90vw, calc(62dvh * ${targetAspect.toFixed(3)}), 1260px)`
 
   return (
     <div ref={runwayRef} className="relative h-[195vh]">
-      <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#F2EDE4]">
+      <div className="sticky top-0 h-dvh w-full overflow-hidden bg-[#F2EDE4]">
         {/* 1. Headline & Bio Singkat di Kiri Atas */}
         <motion.div
           style={reduced ? undefined : { y: headlineY, opacity: headlineOpacity }}
-          className="absolute left-6 top-[104px] z-20 max-w-2xl sm:top-[116px] md:left-10 md:top-[132px] lg:top-[138px] lg:max-w-3xl"
+          className="absolute left-5 right-5 top-[88px] z-20 max-w-2xl sm:left-6 sm:right-auto sm:top-[116px] md:left-10 md:top-[132px] lg:top-[138px] lg:max-w-3xl"
         >
           <div className="font-display tracking-tight">
-            <h1 className="text-4xl font-semibold leading-[1.08] text-[#252525] sm:text-5xl md:text-[52px] lg:text-[58px]">
+            <h1 className="text-3xl font-semibold leading-[1.08] text-[#252525] sm:text-5xl md:text-[52px] lg:text-[58px]">
               {headline}
             </h1>
-            <p className="mt-2.5 text-2xl font-normal leading-snug text-[#252525]/80 sm:text-[26px] md:text-[30px] lg:mt-3 lg:text-[34px]">
+            <p className="mt-2 text-lg font-normal leading-snug text-[#252525]/80 sm:mt-2.5 sm:text-[26px] md:text-[30px] lg:mt-3 lg:text-[34px]">
               {bioSingkat}
             </p>
           </div>
@@ -243,9 +244,9 @@ export function HeroSection({
               ? { top: "84px" }
               : { top: wordmarkTop, y: fase2Y }
           }
-          className="absolute inset-x-0 z-10 select-none pointer-events-none px-6 md:px-10"
+          className="absolute inset-x-0 z-10 select-none pointer-events-none px-4 sm:px-6 md:px-10"
         >
-          <div className="w-full text-center font-['Author',sans-serif] font-bold tracking-tight text-[#252525] text-[10.5vw] leading-none whitespace-nowrap">
+          <div className="w-full text-center font-['Author',sans-serif] font-bold tracking-tight text-[#252525] text-[9.8vw] sm:text-[10.5vw] leading-none whitespace-nowrap">
             <span>Faza </span>
             <span>Qinth</span>
             <span className="relative inline-flex items-center justify-center">
@@ -283,7 +284,7 @@ export function HeroSection({
                   x: "-50%",
                   width: maxWStyle,
                   maxWidth: maxWStyle,
-                  maxHeight: "62vh",
+                  maxHeight: "62dvh",
                   aspectRatio: `${targetAspect}`,
                 }
               : {
@@ -292,7 +293,7 @@ export function HeroSection({
                   x: mediaX,
                   width: mediaWidth,
                   maxWidth: maxWStyle,
-                  maxHeight: "62vh",
+                  maxHeight: "62dvh",
                   aspectRatio: `${targetAspect}`,
                 }
           }
@@ -397,7 +398,7 @@ export function Statement({ text }: { text: string }) {
   const total = words.length
 
   return (
-    <section className="pt-4 pb-20" aria-label="Pernyataan">
+    <section className="pt-4 pb-14 md:pb-20" aria-label="Pernyataan">
       <svg
         className="pointer-events-none absolute h-0 w-0 overflow-hidden"
         aria-hidden="true"
@@ -431,7 +432,7 @@ export function Statement({ text }: { text: string }) {
         </defs>
       </svg>
 
-      <p ref={statementRef} className="max-w-5xl font-display font-semibold tracking-tight text-4xl leading-tight md:text-6xl">
+      <p ref={statementRef} className="max-w-5xl font-display font-semibold tracking-tight text-3xl leading-tight sm:text-4xl md:text-6xl">
         <span className="sr-only">{text}</span>
         <span aria-hidden="true" className="block">
           {words.map((word, i) => {
@@ -460,9 +461,10 @@ interface TechCategoryCard3DProps {
     items: Tables<"tech_stack">[]
   }
   reduced?: boolean
+  isMobile?: boolean
 }
 
-function TechCategoryCard3D({ group, reduced }: TechCategoryCard3DProps) {
+function TechCategoryCard3D({ group, reduced, isMobile }: TechCategoryCard3DProps) {
   const cardRef = useRef<HTMLDivElement>(null)
 
   const mouseX = useMotionValue(0)
@@ -474,8 +476,10 @@ function TechCategoryCard3D({ group, reduced }: TechCategoryCard3DProps) {
   const rotateX = useTransform(springY, [-0.5, 0.5], [6, -6])
   const rotateY = useTransform(springX, [-0.5, 0.5], [-6, 6])
 
+  const disable3D = Boolean(reduced || isMobile)
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reduced || !cardRef.current) return
+    if (disable3D || !cardRef.current) return
     const rect = cardRef.current.getBoundingClientRect()
     const x = (e.clientX - rect.left) / rect.width - 0.5
     const y = (e.clientY - rect.top) / rect.height - 0.5
@@ -496,11 +500,11 @@ function TechCategoryCard3D({ group, reduced }: TechCategoryCard3DProps) {
         onMouseLeave={handleMouseLeave}
         style={{
           transformStyle: "preserve-3d",
-          rotateX: reduced ? 0 : rotateX,
-          rotateY: reduced ? 0 : rotateY,
+          rotateX: disable3D ? 0 : rotateX,
+          rotateY: disable3D ? 0 : rotateY,
         }}
         whileHover={
-          reduced
+          disable3D
             ? undefined
             : {
                 y: -4,
@@ -508,7 +512,7 @@ function TechCategoryCard3D({ group, reduced }: TechCategoryCard3DProps) {
                 transition: { duration: 0.25, ease: "easeOut" },
               }
         }
-        className="flex flex-col justify-between gap-6 rounded-xl bg-[rgb(242,237,228)] p-6 md:p-7 shadow-[0_14px_34px_rgba(0,0,0,0.42)] transition-shadow duration-300 hover:shadow-[0_24px_48px_rgba(0,0,0,0.58)] will-change-transform"
+        className="flex flex-col justify-between gap-4 rounded-xl bg-[rgb(242,237,228)] p-4 sm:p-5 md:gap-6 md:p-7 shadow-[0_14px_34px_rgba(0,0,0,0.42)] transition-shadow duration-300 hover:shadow-[0_24px_48px_rgba(0,0,0,0.58)] will-change-transform"
       >
         {/* Bagian Atas: Nama Kategori */}
         <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#252525]/65">
@@ -516,11 +520,11 @@ function TechCategoryCard3D({ group, reduced }: TechCategoryCard3DProps) {
         </span>
 
         {/* Bagian Bawah: Deretan Tech Horizontal */}
-        <div className="flex flex-wrap items-end gap-5 md:gap-6">
+        <div className="flex flex-wrap items-end gap-4 sm:gap-5 md:gap-6">
           {group.items.map((item) => (
             <div
               key={item.id}
-              className="flex min-w-[56px] flex-col items-center gap-2"
+              className="flex min-w-[52px] sm:min-w-[56px] flex-col items-center gap-1.5 sm:gap-2"
             >
               <span className="text-center text-xs font-semibold leading-tight text-[#252525]">
                 {item.name}
@@ -542,6 +546,16 @@ function TechCategoryCard3D({ group, reduced }: TechCategoryCard3DProps) {
 export function TechStackSection({ stack }: { stack: Tables<"tech_stack">[] }) {
   const techRef = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+    checkMobile()
+    window.addEventListener("resize", checkMobile)
+    return () => window.removeEventListener("resize", checkMobile)
+  }, [])
 
   const { scrollYProgress } = useScroll({
     target: techRef,
@@ -588,16 +602,20 @@ export function TechStackSection({ stack }: { stack: Tables<"tech_stack">[] }) {
   )
 
   return (
-    <section ref={techRef} className="relative h-[175vh] w-full" aria-label="Tech Stack">
-      <div className="sticky top-0 h-dvh w-full overflow-hidden">
+    <section ref={techRef} className="relative w-full md:h-[175vh]" aria-label="Tech Stack">
+      <div className="w-full md:sticky md:top-0 md:h-dvh md:overflow-hidden">
         {/* Kontainer Gelap Tunggal (Garis + Tirai Gelap Full-Bleed 100dvh) */}
         <motion.div
-          style={reduced ? { clipPath: "inset(0% 0% 0% 0%)" } : { clipPath: curtainClip }}
-          className="absolute inset-0 flex h-dvh w-full flex-col justify-center overflow-hidden bg-[#252525] text-[#F2EDE4] will-change-[clip-path]"
+          style={
+            reduced || isMobile
+              ? undefined
+              : { clipPath: curtainClip }
+          }
+          className="flex w-full flex-col justify-center bg-[#252525] text-[#F2EDE4] md:absolute md:inset-0 md:h-dvh md:overflow-hidden md:will-change-[clip-path]"
         >
-          <div className="mx-auto my-auto w-full max-w-7xl px-6 py-12 font-display font-[429] md:px-10 md:py-16">
-            <div className="mb-10 border-b border-[#F2EDE4]/15 pb-6">
-              <h2 className="font-display font-[429] text-4xl tracking-tight text-[#F2EDE4] md:text-5xl lg:text-6xl">
+          <div className="mx-auto my-auto w-full max-w-7xl px-5 pt-20 pb-14 font-display font-[429] sm:px-6 md:px-10 md:py-16">
+            <div className="mb-6 border-b border-[#F2EDE4]/15 pb-4 md:mb-10 md:pb-6">
+              <h2 className="font-display font-[429] text-3xl tracking-tight text-[#F2EDE4] sm:text-4xl md:text-5xl lg:text-6xl">
                 Tech Stack
               </h2>
             </div>
@@ -609,6 +627,7 @@ export function TechStackSection({ stack }: { stack: Tables<"tech_stack">[] }) {
                     key={group.key}
                     group={group}
                     reduced={Boolean(reduced)}
+                    isMobile={isMobile}
                   />
                 ))}
               </div>
@@ -690,15 +709,15 @@ export function FeaturedProjects({ projects }: { projects: Tables<"projects">[] 
   }
 
   return (
-    <section className="border-b border-black/20 py-20 font-['Author',sans-serif]" aria-label="Featured Projects">
+    <section className="border-b border-black/20 py-14 md:py-20 font-['Author',sans-serif]" aria-label="Featured Projects">
       {/* Header Section */}
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
+      <div className="mb-6 md:mb-8 flex flex-wrap items-end justify-between gap-4 md:gap-5">
         <div>
-          <h2 className="text-4xl font-semibold tracking-tight text-[#252525] md:text-5xl">
+          <h2 className="text-3xl font-semibold tracking-tight text-[#252525] sm:text-4xl md:text-5xl">
             Featured Projects
           </h2>
         </div>
-        <div className="flex items-center gap-4 md:gap-6">
+        <div className="flex w-full sm:w-auto flex-wrap items-center justify-between sm:justify-end gap-3 sm:gap-4 md:gap-6">
           {count > 0 && (
             <span className="text-sm font-medium tracking-wider text-[#252525]/70">
               {String(activeIndex + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
@@ -762,6 +781,7 @@ export function FeaturedProjects({ projects }: { projects: Tables<"projects">[] 
           <motion.div
             ref={trackRef}
             drag={count > 1 ? "x" : false}
+            dragDirectionLock
             dragConstraints={{
               left: viewportWidth ? -Math.max(0, (count - 1) * (viewportWidth + GAP)) : 0,
               right: 0,
@@ -790,9 +810,9 @@ export function FeaturedProjects({ projects }: { projects: Tables<"projects">[] 
                   key={project.id || index}
                   data-card
                   style={{ width: viewportWidth ? `${viewportWidth}px` : "100%" }}
-                  className="shrink-0 select-none rounded-md bg-[#E9E2D5] p-5 md:p-8"
+                  className="shrink-0 select-none rounded-md bg-[#E9E2D5] p-4 sm:p-5 md:p-8"
                 >
-                  <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-10">
+                  <div className="grid grid-cols-1 items-stretch gap-5 sm:gap-6 lg:grid-cols-12 lg:gap-10">
                     {/* Kolom Kiri */}
                     <div className="relative lg:col-span-7">
                       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[6px] bg-[#252525]">
@@ -821,7 +841,7 @@ export function FeaturedProjects({ projects }: { projects: Tables<"projects">[] 
                       <div className="min-w-0 break-words">
                         {/* Baris Atas: Judul + Link Buttons */}
                         <div className="flex flex-wrap items-start justify-between gap-3 min-w-0 break-words">
-                          <h3 className="text-xl font-semibold uppercase tracking-tight text-[#252525] md:text-2xl min-w-0 break-words">
+                          <h3 className="text-lg font-semibold uppercase tracking-tight text-[#252525] sm:text-xl md:text-2xl min-w-0 break-words">
                             {project.title}
                           </h3>
                           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -851,7 +871,7 @@ export function FeaturedProjects({ projects }: { projects: Tables<"projects">[] 
                         </div>
 
                         {/* Bagian Tengah: Deskripsi */}
-                        <p className="my-6 line-clamp-5 font-['Plus_Jakarta_Sans',sans-serif] text-sm leading-relaxed text-[#5B5B5B] md:text-[15px]">
+                        <p className="my-4 sm:my-5 md:my-6 line-clamp-5 font-['Plus_Jakarta_Sans',sans-serif] text-sm leading-relaxed text-[#5B5B5B] md:text-[15px]">
                           {project.summary || project.description_md || "Tidak ada deskripsi tambahan."}
                         </p>
                       </div>

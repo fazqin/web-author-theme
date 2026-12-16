@@ -31,7 +31,7 @@ export function Footer({
 
   return (
     <footer id="contact" className="relative overflow-hidden bg-[#252525] text-[#f2ede4]">
-      <div className="mx-auto max-w-7xl px-6 pt-16 pb-12 md:px-10 md:pt-24 md:pb-16">
+      <div className="mx-auto max-w-7xl px-5 pt-14 pb-10 sm:px-6 md:px-10 md:pt-24 md:pb-16">
         {/* Top bar with back to top button */}
         <div className="flex items-center justify-end">
           <button
@@ -55,8 +55,8 @@ export function Footer({
         </div>
 
         {/* Center invitation & action buttons */}
-        <div className="my-12 text-center md:my-20">
-          <h2 className="mx-auto max-w-3xl font-display text-3xl font-medium tracking-tight text-[#f2ede4] sm:text-4xl md:text-5xl lg:text-[54px] lg:leading-[1.18]">
+        <div className="my-10 text-center md:my-20">
+          <h2 className="mx-auto max-w-3xl font-display text-2xl font-medium tracking-tight text-[#f2ede4] sm:text-4xl md:text-5xl lg:text-[54px] lg:leading-[1.18]">
             Interested in collaboration or have a question? Feel free to reach out.
           </h2>
 
@@ -120,7 +120,7 @@ export function Footer({
         </div>
 
         {/* Bottom Bar: "hire me!" di pojok kiri bawah */}
-        <div className="mt-20 flex flex-col gap-4 border-t border-[#f2ede4]/10 pt-8 sm:flex-row sm:items-end sm:justify-between md:mt-28">
+        <div className="mt-14 flex flex-col gap-4 border-t border-[#f2ede4]/10 pt-8 sm:flex-row sm:items-end sm:justify-between md:mt-28">
           <div>
             <span className="font-display text-4xl font-bold tracking-tight text-[#f2ede4] lowercase sm:text-5xl md:text-6xl lg:text-7xl">
               hire me!

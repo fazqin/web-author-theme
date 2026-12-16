@@ -28,7 +28,7 @@ export function FixedAsterisk() {
 
   return (
     <div
-      className="fixed top-6 left-6 md:top-8 md:left-10 z-40 pointer-events-auto mix-blend-difference select-none"
+      className="fixed top-5 left-5 sm:top-6 sm:left-6 md:top-8 md:left-10 z-40 pointer-events-auto mix-blend-difference select-none"
       style={{ mixBlendMode: "difference" }}
     >
       <Link
@@ -42,7 +42,7 @@ export function FixedAsterisk() {
         }}
         className="group inline-flex items-center justify-center active:scale-95 transition-transform duration-200"
       >
-        <AsteriskShape className="h-9 w-9 sm:h-10 sm:w-10 md:h-11 md:w-11 transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:rotate-180" />
+        <AsteriskShape className="h-8 w-8 sm:h-10 sm:w-10 md:h-11 md:w-11 transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:rotate-180" />
       </Link>
     </div>
   )

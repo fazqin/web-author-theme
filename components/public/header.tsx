@@ -83,9 +83,9 @@ export function Header({ profile, contacts = [] }: HeaderProps) {
       {/* Top Header Controls (Normal Layer tanpa mix-blend-difference agar warna tidak terbalik) */}
       <header
         id="top"
-        className="fixed top-0 inset-x-0 z-[60] flex items-center justify-end px-6 py-6 md:px-10 md:py-8 pointer-events-none"
+        className="fixed top-0 inset-x-0 z-[60] flex items-center justify-end px-5 py-5 sm:px-6 sm:py-6 md:px-10 md:py-8 pointer-events-none"
       >
-        <div className="flex items-center gap-2.5 sm:gap-3.5 pointer-events-auto">
+        <div className="flex items-center gap-2 sm:gap-3.5 pointer-events-auto">
           <Link
             href="/#contact"
             onClick={(e) => {
@@ -95,7 +95,7 @@ export function Header({ profile, contacts = [] }: HeaderProps) {
                 handleNavClick("/#contact")
               }
             }}
-            className={`group inline-flex items-center justify-center overflow-hidden rounded-[6px] bg-[#252525] px-4 py-2 text-xs md:text-sm font-semibold text-[#F2EDE4] shadow-xs transition-colors duration-500 ease-out hover:bg-[#4A4946] active:scale-[0.98] ${
+            className={`group inline-flex items-center justify-center overflow-hidden rounded-[6px] bg-[#252525] px-3 py-2 sm:px-4 text-xs md:text-sm font-semibold text-[#F2EDE4] shadow-xs transition-colors duration-500 ease-out hover:bg-[#4A4946] active:scale-[0.98] ${
               isOpen ? "border border-[#F2EDE4]/25" : ""
             }`}
           >
@@ -162,7 +162,7 @@ export function Header({ profile, contacts = [] }: HeaderProps) {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed top-0 right-0 z-50 h-dvh w-full sm:w-[400px] md:w-[38vw] max-w-[520px] bg-[#252525] text-[#F2EDE4] flex flex-col justify-between p-8 md:p-10 shadow-2xl"
+              className="fixed top-0 right-0 z-50 h-dvh w-full sm:w-[400px] md:w-[38vw] max-w-[520px] overflow-y-auto bg-[#252525] text-[#F2EDE4] flex flex-col justify-between p-6 sm:p-8 md:p-10 shadow-2xl"
               aria-label="Menu navigasi"
             >
               {/* Bagian Atas: Daftar Tautan Navigasi */}
@@ -212,14 +212,14 @@ export function Header({ profile, contacts = [] }: HeaderProps) {
               </div>
 
               {/* Bagian Bawah: Email & Social Links */}
-              <div className="border-t border-[#F2EDE4]/10 pt-5 flex items-center justify-between text-xs text-[#F2EDE4]/75">
+              <div className="border-t border-[#F2EDE4]/10 pt-5 mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-[#F2EDE4]/75">
                 <a
                   href={`mailto:${email}`}
-                  className="hover:text-[#F2EDE4] transition-colors truncate max-w-[45%]"
+                  className="hover:text-[#F2EDE4] transition-colors truncate max-w-full sm:max-w-[45%]"
                 >
                   {email}
                 </a>
-                <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
                   <a
                     href={githubUrl}
                     target="_blank"
